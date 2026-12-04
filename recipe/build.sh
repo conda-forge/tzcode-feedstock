@@ -30,7 +30,14 @@ if [[ "$CONDA_BUILD_CROSS_COMPILATION" == 1 ]]; then
   BUILD_TZDEFAULT="${PWD}/localtime"
   BUILD_MANDIR="${PWD}/man"
 
-  make -e \
+  # make -e lets the environment override the Makefile, so the target's
+  # CFLAGS/CPPFLAGS/LDFLAGS (e.g. -mabi=lp64d) would leak into the build-machine zic.
+  BUILD_CFLAGS="-O2"
+  if [[ $(uname) == Darwin ]]; then
+    BUILD_CFLAGS="${BUILD_CFLAGS} -DHAVE_GETRANDOM=0"
+  fi
+
+  CFLAGS="${BUILD_CFLAGS}" CPPFLAGS="" LDFLAGS="" make -e \
     CC=${CC_FOR_BUILD} \
     TOPDIR=${BUILD_PREFIX} \
     USRDIR="" \
